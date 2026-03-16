@@ -1,12 +1,12 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: engins-manager-db
+    container_name: engins-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-engins_manager}
-      POSTGRES_USER: ${POSTGRES_USER:-engins_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_password}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,26 +17,26 @@ services:
 
   backend:
     build:
-      context: ./engins-manager
+      context: ./engins-backend
       dockerfile: Dockerfile
-    container_name: engins-manager-backend
+    container_name: engins-backend
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-engins_manager}?currentSchema=${DB_SCHEMA:-public}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-engins_user}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_password}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}?currentSchema=${DB_SCHEMA}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
     volumes:
       - uploads_data:/app/uploads
 
   frontend:
     build:
-      context: ./engins-manager-front
+      context: ./engins-front
       dockerfile: Dockerfile
-    container_name: engins-manager-frontend
+    container_name: engins-frontend
     restart: unless-stopped
     depends_on:
       - backend
